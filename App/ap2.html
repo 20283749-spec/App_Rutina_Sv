@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f97316">
+    <meta name="description" content="Gestor de rutinas diarias con diseño cálido, multilingüe y personalizable.">
+    <title>✨Rutinas Sv</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== AI PANEL ===== */
+.ai-panel{
+    margin-top:1.5rem;
+    padding:1.25rem;
+    border-radius:var(--radius);
+    background:linear-gradient(135deg,#fff7ed,#ffedd5);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+}
+
+[data-theme="dark"] .ai-panel{
+    background:linear-gradient(135deg,#292524,#1c1917);
+}
+
+.ai-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:1rem;
+}
+
+.ai-header h3{
+    font-size:1.1rem;
+    font-weight:700;
+    color:var(--primary);
+}
+
+#ai-suggestions{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:.75rem;
+}
+
+.ai-suggestion{
+    padding:.85rem 1rem;
+    background:var(--bg-card);
+    border-radius:12px;
+    border-left:4px solid var(--primary);
+    font-size:.9rem;
+    animation:slideIn .3s ease;
+}
+        /* ===== 🎨 DESIGN TOKENS - WARM PALETTE + CUSTOM BG SUPPORT ===== */
+        :root {
+            /* Base - Modo Claro Cálido (se puede sobrescribir con --color-bg personalizado) */
+            --bg-page: #fffdf9;
+            --bg-card: #ffffff;
+            --bg-card-hover: #fffbeb;
+            --text-primary: #292524;
+            --text-secondary: #57534e;
+            --text-muted: #78716c;
+            --border: #f5f1e8;
+            --border-focus: #fcd34d;
+            
+            /* Primarios cálidos */
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --primary-light: #ffedd5;
+            --primary-gradient: linear-gradient(135deg, #f97316, #fb923c, #fbbf24);
+            
+            /* Secundarios */
+            --accent: #dc2626;
+            --accent-light: #fee2e2;
+            --success: #059669;
+            --success-light: #d1fae5;
+            
+            /* Categorías */
+            --cat-general: #6366f1; --cat-salud: #10b981; --cat-trabajo: #f59e0b;
+            --cat-estudio: #8b5cf6; --cat-hogar: #f97316; --cat-ocio: #ec4899;
+            
+            /* Prioridades */
+            --prio-high: #dc2626; --prio-medium: #f59e0b; --prio-low: #6b7280;
+            
+            /* Efectos */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow: 0 4px 12px rgba(139, 92, 0, 0.08);
+            --shadow-lg: 0 8px 30px rgba(139, 92, 0, 0.12);
+            --shadow-glow: 0 0 20px rgba(249, 115, 22, 0.25);
+            --radius: 16px; --radius-lg: 24px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-base: 16px;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #1c1917; --bg-card: #292524; --bg-card-hover: #44403c;
+            --text-primary: #f5f5f4; --text-secondary: #d6d3d1; --text-muted: #a8a29e;
+            --border: #44403c; --border-focus: #fbbf24;
+            --primary: #fb923c; --primary-hover: #f97316; --primary-light: #44403c;
+            --shadow: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 25px rgba(251, 146, 60, 0.35);
+        }
+
+        /* ===== BASE & RESET ===== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: var(--font-base); scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 1rem;
+            line-height: 1.5;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            html { scroll-behavior: auto; }
+        }
+
+        .container {
+            width: 100%; max-width: 720px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 1.75rem;
+            border: 1px solid var(--border);
+            position: relative; overflow: hidden;
+        }
+        .container::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; background: var(--primary-gradient); opacity: 0.9;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+            padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+        }
+        .header-title h1 {
+            font-size: 1.75rem; font-weight: 700;
+            background: var(--primary-gradient); -webkit-background-clip: text;
+            background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 0.25rem;
+        }
+        .header-title p { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; }
+        .header-controls { display: flex; align-items: center; gap: 0.75rem; }
+        #stats {
+            font-size: 0.85rem; font-weight: 500; color: var(--text-secondary);
+            background: var(--primary-light); padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+        [data-theme="dark"] #stats { color: var(--text-primary); }
+
+        #theme-toggle {
+            background: var(--bg-card-hover); border: 1px solid var(--border);
+            color: var(--text-primary); padding: 0.5rem; border-radius: 12px;
+            cursor: pointer; font-size: 1.1rem; transition: var(--transition);
+            display: grid; place-items: center; width: 40px; height: 40px;
+        }
+        #theme-toggle:hover { transform: scale(1.05); box-shadow: var(--shadow); border-color: var(--primary); }
+
+        /* ===== PROGRESS BAR ===== */
+        .daily-progress {
+            background: var(--bg-card-hover); border-radius: 12px; padding: 1rem;
+            margin-bottom: 1.25rem; border: 1px solid var(--border);
+        }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .progress-header span { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+        .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; position: relative; }
+        .progress-fill {
+            height: 100%; background: var(--primary-gradient); border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+        }
+        .progress-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        /* ===== FORMULARIO ===== */
+        form {
+            display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 0.6rem;
+            margin-bottom: 1.25rem; padding: 1rem; background: var(--bg-card-hover);
+            border-radius: var(--radius); border: 1px solid var(--border);
+        }
+        input, select {
+            padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 12px;
+            background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        input::placeholder { color: var(--text-muted); }
+        input:focus, select:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light); background: var(--bg-card);
+        }
+        button {
+            padding: 0.75rem 1.25rem; border: none; border-radius: 12px;
+            font-weight: 600; font-size: 0.9rem; cursor: pointer;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .btn-add {
+            background: var(--primary-gradient); color: white; box-shadow: var(--shadow);
+        }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+        .btn-add:active { transform: translateY(0); }
+
+        /* ===== CONTROLES ===== */
+        .controls { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+        #search {
+            width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--border);
+            border-radius: 12px; background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;
+        }
+        #search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+        .filters, .export-import { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .filter-btn, .data-btn {
+            background: var(--bg-card-hover); color: var(--text-secondary);
+            padding: 0.45rem 0.9rem; font-size: 0.8rem; border-radius: 10px;
+            border: 1px solid var(--border); cursor: pointer; transition: var(--transition); font-weight: 500;
+        }
+        .filter-btn:hover, .data-btn:hover {
+            background: var(--primary-light); color: var(--primary-hover);
+            border-color: var(--primary); transform: translateY(-1px);
+        }
+        .filter-btn.active {
+            background: var(--primary-gradient); color: white;
+            border-color: transparent; box-shadow: var(--shadow);
+        }
+
+        /* ===== LISTA DE ACTIVIDADES ===== */
+        ul { list-style: none; }
+        li {
+            display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem;
+            margin-bottom: 0.5rem; background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); transition: var(--transition);
+            animation: slideIn 0.3s ease; position: relative; overflow: hidden;
+        }
+        li::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--primary-gradient); opacity: 0; transition: var(--transition);
+        }
+        li:hover { transform: translateX(4px); box-shadow: var(--shadow); border-color: var(--primary); background: var(--bg-card-hover); }
+        li:hover::before { opacity: 1; }
+        li.completed { opacity: 0.75; background: var(--bg-card-hover); }
+        li.completed .name { text-decoration: line-through; color: var(--text-muted); }
+        li.completed::before { background: var(--success); opacity: 1; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .time {
+            font-weight: 600; min-width: 65px; color: var(--primary); font-size: 0.95rem;
+            background: var(--primary-light); padding: 0.3rem 0.6rem; border-radius: 8px; text-align: center;
+        }
+        [data-theme="dark"] .time { background: var(--primary-light); color: var(--text-primary); }
+
+        .priority-dot {
+            width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+            box-shadow: 0 0 0 2px var(--bg-card), 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .priority-high { background: var(--prio-high); }
+        .priority-medium { background: var(--prio-medium); }
+        .priority-low { background: var(--prio-low); }
+
+        .name { flex: 1; font-size: 0.95rem; font-weight: 500; color: var(--text-primary); }
+        .category-badge {
+            padding: 0.3rem 0.75rem; border-radius: 20px; color: white;
+            font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.15); box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .actions { display: flex; gap: 0.35rem; }
+        .btn-icon {
+            padding: 0.5rem; border-radius: 10px; font-size: 1rem; background: transparent;
+            border: 1px solid transparent; color: var(--text-muted); cursor: pointer;
+            transition: var(--transition); display: grid; place-items: center; width: 36px; height: 36px;
+        }
+        .btn-icon:hover { background: var(--bg-card-hover); border-color: var(--border); transform: scale(1.1); }
+        .btn-check:hover { color: var(--success); background: var(--success-light); }
+        .btn-delete:hover { color: var(--accent); background: var(--accent-light); }
+        [data-theme="dark"] .btn-check:hover { background: rgba(5, 150, 105, 0.2); }
+        [data-theme="dark"] .btn-delete:hover { background: rgba(220, 38, 38, 0.2); }
+
+        /* ===== MENSAJE VACÍO ===== */
+        .empty-msg { text-align: center; color: var(--text-muted); padding: 2.5rem 1rem; font-style: italic; font-size: 0.95rem; }
+        .empty-msg .emoji { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .hidden { display: none !important; }
+
+        /* ===== FOOTER ===== */
+        .footer-note {
+            text-align: center; margin-top: 1.5rem; padding-top: 1rem;
+            border-top: 1px dashed var(--border); color: var(--text-muted); font-size: 0.8rem;
+        }
+        .footer-note span { color: var(--primary); font-weight: 600; }
+
+        /* ===== SETTINGS PANEL (FAB + PANEL) ===== */
+        #settings-fab {
+            position: fixed; bottom: var(--space-xl, 1.5rem); right: var(--space-xl, 1.5rem);
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--bg-card); border: 1px solid var(--border);
+            box-shadow: var(--shadow-md, var(--shadow)); font-size: 1.5rem;
+            cursor: pointer; z-index: 400; transition: transform var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        #settings-fab:hover { transform: rotate(45deg); }
+        #settings-panel {
+            position: fixed; bottom: 5.5rem; right: var(--space-xl, 1.5rem);
+            background: var(--bg-card); padding: var(--space-xl, 1.5rem);
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+            width: 280px; z-index: 100; animation: popIn 0.2s ease;
+            display: flex; flex-direction: column; gap: var(--space-md, 0.75rem);
+            max-height: 80vh; overflow-y: auto; border: 1px solid var(--border);
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .setting-group label { display: block; font-size: 0.9rem; margin-bottom: 4px; color: var(--text-muted); }
+        .setting-group select, .setting-group input { width: 100%; }
+        input[type="color"] {
+            width: 100%; height: 42px; border: 1px solid var(--border); padding: 4px;
+            cursor: pointer; border-radius: var(--radius-sm, 8px); background: var(--bg-card);
+            transition: border var(--transition-fast, 150ms);
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: var(--radius-sm, 8px); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--bg-card);
+            color: var(--text-primary); padding: 1rem 1.5rem; border-radius: 12px;
+            box-shadow: var(--shadow-lg); border-left: 4px solid var(--primary);
+            display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;
+            font-weight: 500; z-index: 300; animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            max-width: 320px;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(100px); } }
+
+        /* ===== CONFETTI ===== */
+        @keyframes confetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100px) rotate(720deg); opacity: 0; } }
+        .confetti {
+            position: fixed; width: 10px; height: 10px; background: var(--primary);
+            animation: confetti 1s ease-out forwards; pointer-events: none; z-index: 299;
+            border-radius: 2px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            form { grid-template-columns: 1fr; grid-template-areas: "name" "time" "category" "priority" "button"; }
+            form [name="name"] { grid-area: name; }
+            form [name="time"] { grid-area: time; }
+            form [name="category"] { grid-area: category; }
+            form [name="priority"] { grid-area: priority; }
+            form .btn-add { grid-area: button; width: 100%; justify-content: center; }
+            .container { padding: 1.25rem; }
+            header { flex-direction: column; align-items: flex-start; }
+            .header-controls { width: 100%; justify-content: space-between; }
+            #settings-panel { width: calc(100vw - 2rem); right: 1rem; bottom: 5rem; }
+        }
+
+        @media print {
+            body { background: white; color: black; }
+            .controls, form, #settings-fab, #settings-panel, .toast { display: none !important; }
+            li { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <main class="container" role="main" aria-live="polite">
+        <!-- HEADER -->
+        <header>
+            <div class="header-title">
+                <h1>✨ Mi Rutina</h1>
+                <p id="greeting" data-i18n="greetingMorning">Organiza tu día con estilo</p>
+            </div>
+            <div class="header-controls">
+                <span id="stats">0 pendientes • 0 completadas</span>
+                <button id="theme-toggle" class="btn-ghost" data-i18n-title="tooltipTheme" title="Cambiar tema" aria-label="Cambiar tema">🌓</button>
+            </div>
+        </header>
+
+        <!-- PROGRESO DIARIO -->
+        <div class="daily-progress">
+            <div class="progress-header">
+                <span>📊 <span data-i18n="progressLabel">Progreso del día</span></span>
+                <span style="font-weight:600; color:var(--primary);" id="progress-text">0%</span>
+            </div>
+            <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form id="activity-form" autocomplete="off" aria-label="Agregar nueva actividad">
+            <input type="text" name="name" data-i18n-placeholder="placeholderName" placeholder="📝 Actividad..." required maxlength="60" aria-label="Nombre">
+            <input type="time" name="time" required aria-label="Hora">
+            <select name="category" aria-label="Categoría">
+                <option value="general">🔵 <span data-i18n="catGeneral">General</span></option>
+                <option value="salud">🟢 <span data-i18n="catSalud">Salud</span></option>
+                <option value="trabajo">🟠 <span data-i18n="catTrabajo">Trabajo</span></option>
+                <option value="estudio">🟣 <span data-i18n="catEstudio">Estudio</span></option>
+                <option value="hogar">🟡 <span data-i18n="catHogar">Hogar</span></option>
+                <option value="ocio">🔴 <span data-i18n="catOcio">Ocio</span></option>
+            </select>
+            <select name="priority" aria-label="Prioridad">
+                <option value="low">⚪ <span data-i18n="prioLow">Baja</span></option>
+                <option value="medium" selected>🟡 <span data-i18n="prioMedium">Media</span></option>
+                <option value="high">🔴 <span data-i18n="prioHigh">Alta</span></option>
+            </select>
+            <button type="submit" class="btn-add">➕ <span data-i18n="addBtn">Agregar</span></button>
+        </form>
+
+        <!-- CONTROLES -->
+        <div class="controls">
+            <input type="search" id="search" data-i18n-placeholder="placeholderSearch" placeholder="🔍 Buscar actividad o categoría..." aria-label="Buscar actividades">
+            <div class="filters" role="group" aria-label="Filtros">
+                <button class="filter-btn active" data-filter="all" data-i18n="filterAll">Todas</button>
+                <button class="filter-btn" data-filter="pending" data-i18n="filterPending">Pendientes</button>
+                <button class="filter-btn" data-filter="completed" data-i18n="filterCompleted">Completadas</button>
+            </div>
+            <div class="export-import" role="group" aria-label="Gestión de datos">
+                <button id="export-btn" class="data-btn">📤 <span data-i18n="exportBtn">Exportar</span></button>
+                <button id="import-btn" class="data-btn">📥 <span data-i18n="importBtn">Importar</span></button>
+                <input type="file" id="import-file" accept=".json" hidden>
+                <button id="notify-btn" class="data-btn" data-i18n-title="tooltipNotify">🔔 <span data-i18n="notifyBtn">Alertas</span></button>
+            </div>
+        </div>
+
+        <!-- LISTA -->
+        <ul id="activity-list" aria-label="Lista de actividades"></ul>
+        <p id="empty-msg" class="hidden empty-msg">
+            <span class="emoji">🌅</span>
+            <span data-i18n="emptyMsg">No hay actividades aún.<br>¡Agrega tu primera tarea y conquista el día! ✨</span>
+        </p>
+
+        <!-- FOOTER -->
+        <div class="footer-note">
+            <span data-i18n="footerNote">Hecho con ❤️ para tu productividad</span> • <span id="date-display"></span>
+            
+        </div>
+        <!--AI ASISTANT PANEL-->
+        <section class="ia-panel" id="ai-panel">
+            <div class="ai-header">
+                <h3>IA Planner</h3>
+                <button id="ai-generate" class="btn-add">generar sugerencias</button>
+            </div>
+
+            <div class="ai-content">
+                <p class="ai-description">
+                    la IA analizara tus actividades y sugeriria mejoras automaticas.
+                </p>
+                <ul id="ai-suggestions"></ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- SETTINGS FAB + PANEL -->
+    <button id="settings-fab" data-i18n-title="tooltipSettings" aria-label="Abrir configuración" aria-expanded="false">⚙️</button>
+    <div id="settings-panel" class="hidden" role="dialog" aria-modal="true" aria-label="Panel de configuración">
+        <div class="setting-group">
+            <label for="bg-color-picker">🎨 <span data-i18n="bgColorLabel">Color de fondo:</span></label>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input type="color" id="bg-color-picker" value="#fffdf9" title="Elige cualquier color">
+                <button id="bg-color-reset" class="data-btn" style="padding:0.4rem 0.6rem; font-size:0.8rem;" data-i18n-title="tooltipBgReset" data-i18n="bgColorReset">↺ Restaurar</button>
+            </div>
+        </div>
+        <div class="setting-group">
+            <label for="language-select">🌍 <span data-i18n="langLabel">Idioma:</span></label>
+            <select id="language-select">
+                <option value="auto">🌐 <span data-i18n="langAuto">Automático</span></option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="pt">🇧🇷 Português</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="it">🇮🇹 Italiano</option>
+            </select>
+        </div>
+        <div class="setting-group">
+            <label for="font-size">🔠 <span data-i18n="fontLabel">Tamaño de letra:</span> <span id="font-size-value">16px</span></label>
+            <input type="range" id="font-size" min="14" max="22" value="16" step="1" aria-label="Ajustar tamaño de fuente">
+        </div>
+        <div class="setting-group">
+            <button id="reset-data" class="data-btn" style="width:100%; color:var(--accent); border-color:var(--accent);" data-i18n-title="tooltipReset">🗑️ <span data-i18n="resetBtn">Restablecer datos</span></button>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+    <script>
+
+    (() => {
+        'use strict';
+        const STORAGE_KEY = 'routinePro_warm_v1';
+        const TOAST_DURATION = 3000;
+
+        // 📦 ESTADO ÚNICO (Single Source of Truth)
+        const state = {
+            activities: [],
+            settings: { theme: 'light', bgColor: null, fontSize: 16, lang: 'auto', notifications: false },
+            ui: { filter: 'all', search: '' }
+        };
+
+        // 🌍 DICCIONARIO I18N COMPLETO
+        const i18n = {
+            es: { progressLabel:'Progreso del día', addBtn:'Agregar', filterAll:'Todas', filterPending:'Pendientes', filterCompleted:'Completadas', exportBtn:'Exportar', importBtn:'Importar', notifyBtn:'Alertas', emptyMsg:'No hay actividades aún.<br>¡Agrega tu primera tarea y conquista el día! ✨', langLabel:'Idioma:', langAuto:'Automático', fontLabel:'Tamaño de letra:', resetBtn:'Restablecer datos', tooltipTheme:'Cambiar tema claro/oscuro', tooltipSettings:'Abrir configuración', tooltipReset:'Borrar todos los datos permanentemente', tooltipNotify:'Activar notificaciones del sistema', bgColorLabel:'Color de fondo:', bgColorReset:'↺ Restaurar', tooltipBgReset:'Volver al color predeterminado', placeholderName:'📝 Actividad...', placeholderSearch:'🔍 Buscar actividad o categoría...', catGeneral:'General', catSalud:'Salud', catTrabajo:'Trabajo', catEstudio:'Estudio', catHogar:'Hogar', catOcio:'Ocio', prioHigh:'Alta', prioMedium:'Media', prioLow:'Baja', toastAdded:'✅ Actividad agregada', toastDeleted:'🗑️ Actividad eliminada', toastExported:'📤 Rutina exportada', toastImported:'📥 Rutina importada', toastReset:'🔄 Datos restablecidos', toastNotifyEnabled:'🔔 Alertas activadas', toastNotifyDisabled:'🔕 Alertas desactivadas', greetingMorning:'☀️ Buenos días • Organiza tu día con estilo', greetingAfternoon:'🌤️ Buenas tardes • Organiza tu día con estilo', greetingEvening:'🌙 Buenas noches • Organiza tu día con estilo', footerNote:'Hecho con ❤️ para tu productividad', keyboardHint:'Atajos: <kbd>Ctrl</kbd>+<kbd>N</kbd> nuevo • <kbd>Esc</kbd> cerrar' },
+            en: { progressLabel:'Daily Progress', addBtn:'Add', filterAll:'All', filterPending:'Pending', filterCompleted:'Completed', exportBtn:'Export', importBtn:'Import', notifyBtn:'Alerts', emptyMsg:'No activities yet.<br>Add your first task and conquer the day! ✨', langLabel:'Language:', langAuto:'Automatic', fontLabel:'Font Size:', resetBtn:'Reset Data', tooltipTheme:'Toggle light/dark theme', tooltipSettings:'Open settings', tooltipReset:'Permanently delete all data', tooltipNotify:'Enable system notifications', bgColorLabel:'Background Color:', bgColorReset:'↺ Reset', tooltipBgReset:'Revert to default color', placeholderName:'📝 Activity...', placeholderSearch:'🔍 Search activity or category...', catGeneral:'General', catSalud:'Health', catTrabajo:'Work', catEstudio:'Study', catHogar:'Home', catOcio:'Leisure', prioHigh:'High', prioMedium:'Medium', prioLow:'Low', toastAdded:'✅ Task added', toastDeleted:'🗑️ Task deleted', toastExported:'📤 Routine exported', toastImported:'📥 Routine imported', toastReset:'🔄 Data reset', toastNotifyEnabled:'🔔 Alerts enabled', toastNotifyDisabled:'🔕 Alerts disabled', greetingMorning:'☀️ Good morning • Organize your day with style', greetingAfternoon:'🌤️ Good afternoon • Organize your day with style', greetingEvening:'🌙 Good evening • Organize your day with style', footerNote:'Made with ❤️ for your productivity', keyboardHint:'Shortcuts: <kbd>Ctrl</kbd>+<kbd>N</kbd> new • <kbd>Esc</kbd> close' },
+            fr: { progressLabel:'Progrès du jour', addBtn:'Ajouter', filterAll:'Toutes', filterPending:'En cours', filterCompleted:'Terminées', exportBtn:'Exporter', importBtn:'Importer', notifyBtn:'Alertes', emptyMsg:'Pas encore d\'activités.<br>Ajoutez votre première tâche ! ✨', langLabel:'Langue:', langAuto:'Automatique', fontLabel:'Taille:', resetBtn:'Réinitialiser', tooltipTheme:'Changer le thème', tooltipSettings:'Ouvrir paramètres', tooltipReset:'Supprimer définitivement les données', tooltipNotify:'Activer les notifications', bgColorLabel:'Couleur de fond:', bgColorReset:'↺ Rétablir', tooltipBgReset:'Revenir à la couleur par défaut', placeholderName:'📝 Activité...', placeholderSearch:'🔍 Rechercher...', catGeneral:'Général', catSalud:'Santé', catTrabajo:'Travail', catEstudio:'Étude', catHogar:'Maison', catOcio:'Loisirs', prioHigh:'Haute', prioMedium:'Moyenne', prioLow:'Faible', toastAdded:'✅ Tâche ajoutée', toastDeleted:'🗑️ Tâche supprimée', toastExported:'📤 Exporté', toastImported:'📥 Importé', toastReset:'🔄 Réinitialisé', toastNotifyEnabled:'🔔 Alertes activées', toastNotifyDisabled:'🔕 Alertes désactivées', greetingMorning:'☀️ Bonjour • Organisez votre journée avec style', greetingAfternoon:'🌤️ Bonne après-midi • Organisez votre journée avec style', greetingEvening:'🌙 Bonsoir • Organisez votre journée avec style', footerNote:'Fait avec ❤️ pour votre productivité', keyboardHint:'Raccourcis : <kbd>Ctrl</kbd>+<kbd>N</kbd> nouveau • <kbd>Esc</kbd> fermer' },
+            pt: { progressLabel:'Progresso Diário', addBtn:'Adicionar', filterAll:'Todas', filterPending:'Pendentes', filterCompleted:'Concluídas', exportBtn:'Exportar', importBtn:'Importar', notifyBtn:'Alertas', emptyMsg:'Nenhuma atividade ainda.<br>Adicione sua primeira tarefa! ✨', langLabel:'Idioma:', langAuto:'Automático', fontLabel:'Tamanho:', resetBtn:'Redefinir', tooltipTheme:'Alternar tema', tooltipSettings:'Abrir configurações', tooltipReset:'Excluir dados permanentemente', tooltipNotify:'Ativar notificações', bgColorLabel:'Cor de fundo:', bgColorReset:'↺ Restaurar', tooltipBgReset:'Voltar à cor padrão', placeholderName:'📝 Atividade...', placeholderSearch:'🔍 Buscar...', catGeneral:'Geral', catSalud:'Saúde', catTrabajo:'Trabalho', catEstudio:'Estudo', catHogar:'Casa', catOcio:'Lazer', prioHigh:'Alta', prioMedium:'Média', prioLow:'Baixa', toastAdded:'✅ Tarefa adicionada', toastDeleted:'🗑️ Tarefa removida', toastExported:'📤 Exportado', toastImported:'📥 Importado', toastReset:'🔄 Redefinido', toastNotifyEnabled:'🔔 Alertas ativados', toastNotifyDisabled:'🔕 Alertas desativados', greetingMorning:'☀️ Bom dia • Organize seu dia com estilo', greetingAfternoon:'🌤️ Boa tarde • Organize seu dia com estilo', greetingEvening:'🌙 Boa noite • Organize seu dia com estilo', footerNote:'Feito com ❤️ para sua produtividade', keyboardHint:'Atalhos: <kbd>Ctrl</kbd>+<kbd>N</kbd> novo • <kbd>Esc</kbd> fechar' },
+            de: { progressLabel:'Tagesfortschritt', addBtn:'Hinzufügen', filterAll:'Alle', filterPending:'Ausstehend', filterCompleted:'Erledigt', exportBtn:'Exportieren', importBtn:'Importieren', notifyBtn:'Benachrichtigungen', emptyMsg:'Noch keine Aktivitäten.<br>Füge deine erste Aufgabe hinzu! ✨', langLabel:'Sprache:', langAuto:'Automatisch', fontLabel:'Schriftgröße:', resetBtn:'Zurücksetzen', tooltipTheme:'Thema wechseln', tooltipSettings:'Einstellungen öffnen', tooltipReset:'Daten dauerhaft löschen', tooltipNotify:'Benachrichtigungen aktivieren', bgColorLabel:'Hintergrundfarbe:', bgColorReset:'↺ Zurücksetzen', tooltipBgReset:'Auf Standardfarbe zurücksetzen', placeholderName:'📝 Aktivität...', placeholderSearch:'🔍 Suchen...', catGeneral:'Allgemein', catSalud:'Gesundheit', catTrabajo:'Arbeit', catEstudio:'Studium', catHogar:'Haushalt', catOcio:'Freizeit', prioHigh:'Hoch', prioMedium:'Mittel', prioLow:'Niedrig', toastAdded:'✅ Aufgabe hinzugefügt', toastDeleted:'🗑️ Aufgabe gelöscht', toastExported:'📤 Exportiert', toastImported:'📥 Importiert', toastReset:'🔄 Zurückgesetzt', toastNotifyEnabled:'🔔 Aktiviert', toastNotifyDisabled:'🔕 Deaktiviert', greetingMorning:'☀️ Guten Morgen • Organisiere deinen Tag mit Stil', greetingAfternoon:'🌤️ Guten Tag • Organisiere deinen Tag mit Stil', greetingEvening:'🌙 Guten Abend • Organisiere deinen Tag mit Stil', footerNote:'Mit ❤️ für deine Produktivität gemacht', keyboardHint:'Shortcuts: <kbd>Ctrl</kbd>+<kbd>N</kbd> neu • <kbd>Esc</kbd> schließen' },
+            it: { progressLabel:'Progresso del giorno', addBtn:'Aggiungi', filterAll:'Tutte', filterPending:'In corso', filterCompleted:'Completate', exportBtn:'Esporta', importBtn:'Importa', notifyBtn:'Avvisi', emptyMsg:'Nessuna attività ancora.<br>Aggiungi la tua prima attività! ✨', langLabel:'Lingua:', langAuto:'Automatico', fontLabel:'Dimensione carattere:', resetBtn:'Reimposta dati', tooltipTheme:'Cambia tema', tooltipSettings:'Apri impostazioni', tooltipReset:'Elimina definitivamente i dati', tooltipNotify:'Attiva notifiche', bgColorLabel:'Colore di sfondo:', bgColorReset:'↺ Ripristina', tooltipBgReset:'Torna al colore predefinito', placeholderName:'📝 Attività...', placeholderSearch:'🔍 Cerca...', catGeneral:'Generale', catSalud:'Salute', catTrabajo:'Lavoro', catEstudio:'Studio', catHogar:'Casa', catOcio:'Tempo libero', prioHigh:'Alta', prioMedium:'Media', prioLow:'Bassa', toastAdded:'✅ Attività aggiunta', toastDeleted:'🗑️ Attività eliminata', toastExported:'📤 Esportato', toastImported:'📥 Importato', toastReset:'🔄 Reimpostato', toastNotifyEnabled:'🔔 Attivati', toastNotifyDisabled:'🔕 Disattivati', greetingMorning:'☀️ Buongiorno • Organizza la tua giornata con stile', greetingAfternoon:'🌤️ Buon pomeriggio • Organizza la tua giornata con stile', greetingEvening:'🌙 Buonasera • Organizza la tua giornata con stile', footerNote:'Fatto con ❤️ per la tua produttività', keyboardHint:'Scorciatoie: <kbd>Ctrl</kbd>+<kbd>N</kbd> nuovo • <kbd>Esc</kbd> chiudi' }
+        };
+
+        // 🎛️ UTILIDADES
+        const $ = id => document.getElementById(id);
+        const $$ = sel => document.querySelectorAll(sel);
+        const escapeHtml = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+        const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).substr(2);
+        const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn.apply(null, a), ms); }; };
+
+        // 💾 PERSISTENCIA
+        const Storage = {
+            save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); },
+            load() {
+                try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return; const d = JSON.parse(raw); state.activities = d.activities || []; state.settings = { ...state.settings, ...d.settings }; }
+                catch { console.warn('⚠️ Estado corrupto, usando defaults'); }
+            },
+            clear() { localStorage.removeItem(STORAGE_KEY); state.activities = []; state.settings = { theme: 'light', bgColor: null, fontSize: 16, lang: 'auto', notifications: false }; }
+        };
+
+        // 📣 TOAST SYSTEM
+        const Toast = {
+            show(msg) {
+                const el = document.createElement('div'); el.className = 'toast';
+                el.innerHTML = `<span>${msg}</span>`;
+                document.body.appendChild(el);
+                setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(100px)'; setTimeout(() => el.remove(), 300); }, TOAST_DURATION);
+            }
+        };
+
+        // 🌍 I18N ENGINE
+        const I18n = {
+            resolve() { const code = state.settings.lang === 'auto' ? (navigator.language || 'es').substring(0, 2) : state.settings.lang; return i18n[code] ? code : 'es'; },
+            apply() {
+                const lang = this.resolve(); document.documentElement.lang = lang;
+                $$('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (i18n[lang][k]) el.innerHTML = i18n[lang][k]; });
+                $$('[data-i18n-placeholder]').forEach(el => { const k = el.dataset.i18nPlaceholder; if (i18n[lang][k]) el.placeholder = i18n[lang][k]; });
+                $$('[data-i18n-title]').forEach(el => { const k = el.dataset.i18nTitle; if (i18n[lang][k]) el.title = i18n[lang][k]; });
+                // Saludo dinámico
+                const h = new Date().getHours(); const greetKey = h < 12 ? 'greetingMorning' : h < 18 ? 'greetingAfternoon' : 'greetingEvening';
+                if (i18n[lang][greetKey]) $('greeting').textContent = i18n[lang][greetKey];
+                // Fecha localizada
+                const locales = ['es','en','fr','pt','de','it']; $('date-display').textContent = new Date().toLocaleDateString(locales.includes(lang) ? lang : 'es', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+            },
+            t(key) { return i18n[this.resolve()][key] || key; }
+        };
+
+        // 🎨 BACKGROUND COLOR SYSTEM
+        const BgColor = {
+            apply() {
+                const picker = $('bg-color-picker');
+                if (state.settings.bgColor) {
+                    document.documentElement.style.setProperty('--bg-page', state.settings.bgColor);
+                    picker.value = state.settings.bgColor; picker.title = state.settings.bgColor;
+                } else {
+                    const defaultBg = state.settings.theme === 'dark' ? '#1c1917' : '#fffdf9';
+                    document.documentElement.style.setProperty('--bg-page', defaultBg);
+                    picker.value = defaultBg; picker.title = 'Default';
+                }
+            },
+            set(hex) { state.settings.bgColor = hex; this.apply(); Storage.save(); },
+            reset() { state.settings.bgColor = null; this.apply(); Storage.save(); Toast.show(I18n.t('toastReset')); }
+        };
+
+        // 🌓 THEME SYSTEM
+        const Theme = {
+            apply() {
+                document.documentElement.setAttribute('data-theme', state.settings.theme);
+                $('theme-toggle').textContent = state.settings.theme === 'dark' ? '☀️' : '🌓';
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', state.settings.theme === 'dark' ? '#1c1917' : '#f97316');
+                if (!state.settings.bgColor) BgColor.apply();
+            },
+            toggle() { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; this.apply(); Storage.save(); }
+        };
+
+        // 🔠 FONT SIZE
+        const FontSize = {
+            apply() { document.documentElement.style.setProperty('--font-base', `${state.settings.fontSize}px`); $('font-size').value = state.settings.fontSize; $('font-size-value').textContent = `${state.settings.fontSize}px`; }
+        };
+
+        // 📊 CATEGORÍAS
+        const categories = {
+            general: { label: '🔵 General', color: '#6366f1' }, salud: { label: '🟢 Salud', color: '#10b981' },
+            trabajo: { label: '🟠 Trabajo', color: '#f59e0b' }, estudio: { label: '🟣 Estudio', color: '#8b5cf6' },
+            hogar: { label: '🟡 Hogar', color: '#f97316' }, ocio: { label: '🔴 Ocio', color: '#ec4899' }
+        };
+
+        // 🎨 RENDER ENGINE
+        const Render = {
+            progress() {
+                const total = state.activities.length; const done = state.activities.filter(a => a.completed).length;
+                const pct = total ? Math.round((done / total) * 100) : 0;
+                $('progress-fill').style.width = `${pct}%`; $('progress-text').textContent = `${pct}%`;
+                const pending = total - done; $('stats').textContent = `${pending} pendiente${pending!==1?'s':''} • ${done} completada${done!==1?'s':''}`;
+                $('empty-msg').classList.toggle('hidden', total > 0);
+                if (pct === 100 && total > 0) createConfetti();
+            },
+            list() {
+                const list = $('activity-list'); list.innerHTML = '';
+                const filtered = state.activities.filter(a => {
+                    if (state.ui.filter === 'pending' && a.completed) return false;
+                    if (state.ui.filter === 'completed' && !a.completed) return false;
+                    if (state.ui.search) { const q = state.ui.search.toLowerCase(); return a.name.toLowerCase().includes(q) || a.category.includes(q); }
+                    return true;
+                }).sort((a,b) => a.time.localeCompare(b.time));
+                filtered.forEach(a => {
+                    const li = document.createElement('li'); li.dataset.id = a.id; li.className = `activity ${a.completed?'completed':''}`;
+                    li.innerHTML = `<span class="time">${a.time}</span><span class="priority-dot priority-${a.priority}" title="Prioridad: ${I18n.t('prio'+a.priority.charAt(0).toUpperCase()+a.priority.slice(1))}"></span><span class="name">${escapeHtml(a.name)}</span><span class="category-badge" style="background:${categories[a.category]?.color||categories.general.color}">${categories[a.category]?.label||categories.general.label}</span><div class="actions"><button class="btn-icon btn-check" title="${a.completed?'Deshacer':'Completar'}">${a.completed?'↩️':'✅'}</button><button class="btn-icon btn-delete" title="Eliminar">🗑️</button></div>`;
+                    li.querySelector('.btn-check').addEventListener('click', () => Controller.toggle(a.id));
+                    li.querySelector('.btn-delete').addEventListener('click', () => Controller.remove(a.id));
+                    list.appendChild(li);
+                });
+                this.progress();
+            }
+        };
+
+        // ⚡ CONTROLLER
+        const Controller = {
+            add(name, time, category, priority) {
+                state.activities.push({ id:uid(), name, time, category, priority, completed:false, created:Date.now() });
+                Storage.save(); Render.list(); Toast.show(I18n.t('toastAdded'));
+            },
+            toggle(id) { const a = state.activities.find(x => x.id === id); if(a) { a.completed = !a.completed; Storage.save(); Render.list(); Toast.show(a.completed ? '🎉 ¡Completada!' : '↩️ Pendiente'); } },
+            remove(id) { if(confirm('¿Eliminar esta actividad?')) { state.activities = state.activities.filter(a => a.id !== id); Storage.save(); Render.list(); Toast.show(I18n.t('toastDeleted')); } },
+            export() { const blob = new Blob([JSON.stringify(state.activities,null,2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`rutina-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href); Toast.show(I18n.t('toastExported')); },
+            import(file) { if(!file) return; const r=new FileReader(); r.onload=e=>{try{const d=JSON.parse(e.target.result);if(Array.isArray(d)){state.activities=d;Storage.save();Render.list();Toast.show(I18n.t('toastImported'));}else throw new Error();}catch{Toast.show('❌ Error al importar');}}; r.readAsText(file); },
+            reset() { if(confirm('⚠️ ¿Borrar TODOS los datos?')) { Storage.clear(); Render.list(); I18n.apply(); Theme.apply(); BgColor.apply(); FontSize.apply(); Toast.show(I18n.t('toastReset')); } }
+        };
+
+        // 🔔 NOTIFICATIONS
+        let notifyInterval;
+        const Notifications = {
+            async request() { if(!('Notification' in window)) return Toast.show('❌ No soportado'); const res=await Notification.requestPermission(); if(res==='granted'){state.settings.notifications=true;Storage.save();$('notify-btn').textContent=`🔕 ${I18n.t('toastNotifyDisabled')}`;this.start();Toast.show(I18n.t('toastNotifyEnabled'));} },
+            start() { clearInterval(notifyInterval); notifyInterval=setInterval(()=>{const now=new Date();const cur=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;state.activities.forEach(a=>{if(!a.completed&&a.time===cur&&!a._notified){new Notification('⏰ Mi Rutina Pro',{body:`🕒 ${a.time} • ${a.name}`,icon:'📌'});a._notified=true;}if(a.time!==cur)a._notified=false;});},30000); }
+        };
+
+        // 🎊 CONFETTI
+        const createConfetti = () => {
+            const colors = ['#f97316','#fbbf24','#fb923c','#fcd34d','#fed7aa'];
+            for(let i=0;i<30;i++){const c=document.createElement('div');c.className='confetti';c.style.left=`${Math.random()*100}%`;c.style.top=`${Math.random()*20+80}%`;c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDelay=`${Math.random()*0.5}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),1000);}
+        };
+        // 🤖 AI ENGINE INDEPENDIENTE
+const AIPlanner = {
+    generateSuggestions() {
+        const suggestions = [];
+
+        const pending = state.activities.filter(a => !a.completed);
+        const completed = state.activities.filter(a => a.completed);
+
+        // Sin tareas
+        if (state.activities.length === 0) {
+            suggestions.push("Empieza agregando una tarea clave para organizar tu día.");
+        }
+
+        // Muchas pendientes
+        if (pending.length >= 5) {
+            suggestions.push("Tienes muchas tareas pendientes. Considera priorizar solo las más importantes.");
+        }
+
+        // Muy pocas tareas
+        if (state.activities.length <= 2) {
+            suggestions.push("Tu rutina está bastante vacía. Añadir hábitos diarios puede mejorar tu productividad.");
+        }
+
+        // Sin tareas de salud
+        if (!state.activities.some(a => a.category === 'salud')) {
+            suggestions.push("No tienes actividades de salud. Considera añadir ejercicio o descanso.");
+        }
+
+        // Sin tareas de estudio/trabajo
+        if (!state.activities.some(a => ['trabajo','estudio'].includes(a.category))) {
+            suggestions.push("No detecto actividades de trabajo o estudio. ¿Quieres planificar objetivos productivos?");
+        }
+
+        // Buen progreso
+        if (completed.length >= 3) {
+            suggestions.push("Buen trabajo. Mantienes un ritmo productivo excelente.");
+        }
+
+        return suggestions;
+    },
+
+    render() {
+        const box = $('ai-suggestions');
+        box.innerHTML = '';
+
+        const suggestions = this.generateSuggestions();
+
+        suggestions.forEach(text => {
+            const li = document.createElement('li');
+            li.className = 'ai-suggestion';
+            li.textContent = text;
+            box.appendChild(li);
+        });
+    }
+};
+
+        // 🚀 INIT
+        const init = () => {
+            Storage.load(); Theme.apply(); BgColor.apply(); FontSize.apply(); I18n.apply(); if(state.settings.notifications) Notifications.start();
+            
+            // Form submit
+            $('activity-form').addEventListener('submit', e => { e.preventDefault(); const fd=new FormData(e.target); Controller.add(fd.get('name'),fd.get('time'),fd.get('category'),fd.get('priority')); e.target.reset(); e.target.querySelector('[name="name"]').focus(); });
+            
+            // List actions
+            $('activity-list').addEventListener('click', e => {
+                const btn=e.target.closest('button'), li=e.target.closest('li'); if(!btn||!li) return; const id=li.dataset.id;
+                if(btn.classList.contains('btn-check')) Controller.toggle(id); else if(btn.classList.contains('btn-delete')) Controller.remove(id);
+            });
+            
+            // Filters
+            $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => { $$('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.ui.filter=btn.dataset.filter; Render.list(); }));
+            
+            // Search
+            $('search').addEventListener('input', debounce(e => { state.ui.search=e.target.value.trim(); Render.list(); }, 150));
+            
+            // Theme toggle
+            $('theme-toggle').addEventListener('click', () => { Theme.toggle(); Toast.show(state.settings.theme==='dark'?'🌙 Modo oscuro':'☀️ Modo claro'); });
+            
+            // Settings panel
+            $('settings-fab').addEventListener('click', () => { const isOpen=!$('settings-panel').classList.toggle('hidden'); $('settings-fab').setAttribute('aria-expanded', isOpen); });
+            
+            // Bg color
+            $('bg-color-picker').addEventListener('input', e => BgColor.set(e.target.value));
+            $('bg-color-reset').addEventListener('click', () => BgColor.reset());
+            
+            // Font size
+            $('font-size').addEventListener('input', e => { state.settings.fontSize=parseInt(e.target.value); FontSize.apply(); Storage.save(); });
+            
+            // Language
+            $('language-select').addEventListener('change', e => { state.settings.lang=e.target.value; I18n.apply(); Storage.save(); });
+            
+            // Notifications
+            $('notify-btn').addEventListener('click', Notifications.request);
+            $('ai-generate').addEventListener('click', () => {
+    AIPlanner.render();
+    Toast.show('🤖 IA analizó tu rutina');
+});
+
+            // Export/Import
+            $('export-btn').addEventListener('click', Controller.export);
+            $('import-btn').addEventListener('click', () => $('import-file').click());
+            $('import-file').addEventListener('change', e => Controller.import(e.target.files[0]));
+            
+            // Reset
+            $('reset-data').addEventListener('click', Controller.reset);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', e => { if(e.ctrlKey&&e.key==='n'){e.preventDefault();$('activity-form').querySelector('input').focus();} if(e.key==='Escape'&&!$('settings-panel').classList.contains('hidden'))$('settings-fab').click(); });
+            
+            // Initial render
+            Render.list(); setInterval(I18n.apply, 60000);
+        };
+
+        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
+    </script>
+</body>
+</html>
